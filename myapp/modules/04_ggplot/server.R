@@ -186,6 +186,8 @@ observeEvent(input$mod04_add_option_4, {
       req(is.character(df[[input[[paste0("column_", ind, "_1")]]]]) ||
             is.factor(df[[input[[paste0("column_", ind, "_1")]]]]),
           is.numeric(df[[input[[paste0("column_", ind, "_2")]]]]))
+      req(n_distinct(df[[input[[paste0("column_", ind, "_1")]]]]) <=
+            max_plot_categories)
       # pick the geom from the dropdown (default to a boxplot)
       geom_layer <- if (identical(input[[paste0("geom_", ind)]], "violin")) {
         quote(geom_violin())
@@ -215,6 +217,11 @@ observeEvent(input$mod04_add_option_4, {
                     "Grouping column must be categorical (text or factor)"),
                need(is.numeric(df[[input[[paste0("column_", ind, "_2")]]]]),
                     "y-axis column must be numeric"))
+      # too many groups are slow to draw and unreadable
+      n_cats <- n_distinct(df[[input[[paste0("column_", ind, "_1")]]]])
+      validate(need(n_cats <= max_plot_categories,
+                    paste0("Grouping column has ", n_cats, " categories; ",
+                           "choose one with at most ", max_plot_categories)))
     },
     column_ids = c(paste0("column_", ind, "_1"),
                    paste0("column_", ind, "_2"))
@@ -284,6 +291,8 @@ observeEvent(input$mod04_add_option_6, {
       req(df[[input[[paste0("column_", ind)]]]])
       req(is.character(df[[input[[paste0("column_", ind)]]]]) ||
             is.factor(df[[input[[paste0("column_", ind)]]]]))
+      req(n_distinct(df[[input[[paste0("column_", ind)]]]]) <=
+            max_plot_categories)
       metaExpr({
         ggplot(..(get_int_data(input[[paste0("dataset_", ind)]])()),
                aes(x = !!..(input[[paste0("column_", ind)]]))) +
@@ -299,6 +308,11 @@ observeEvent(input$mod04_add_option_6, {
       validate(need(is.character(df[[input[[paste0("column_", ind)]]]]) ||
                       is.factor(df[[input[[paste0("column_", ind)]]]]),
                     "Column must be categorical (text or factor) for a bar plot"))
+      # too many bars are slow to draw and unreadable
+      n_cats <- n_distinct(df[[input[[paste0("column_", ind)]]]])
+      validate(need(n_cats <= max_plot_categories,
+                    paste0("Column has ", n_cats, " categories; choose one ",
+                           "with at most ", max_plot_categories)))
     },
     column_ids = paste0("column_", ind)
   )
