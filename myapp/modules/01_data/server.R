@@ -45,6 +45,8 @@ observeEvent(input$mod01_add_option_1, {
 
 # handle adding the second option (PBDB data)
 observeEvent(input$mod01_add_option_2, {
+  # attached on first use rather than at startup (see global.R)
+  library(paleobioDB)
   ind <- next_step_index()
 
   # build reactive expressions for each instance of this component
