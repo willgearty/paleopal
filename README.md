@@ -23,6 +23,6 @@ Cross-Origin-Embedder-Policy: require-corp
 ```
 
 palaeoverse loads h3jsr, which starts a V8 JavaScript context. Under webR, V8
-only works on a cross-origin isolated page; without the headers, adding a
-Paleobiology Tools step fails. GitHub Pages can't set custom headers, so the
-live site gets them from Cloudflare.
+only works on a cross-origin isolated page; without the headers, the app fails
+to start. GitHub Pages can't set custom headers, so the live site gets them from
+Cloudflare.

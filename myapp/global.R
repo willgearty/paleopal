@@ -49,9 +49,7 @@ deeptime_pkg <- "deeptime"
 deeptime_available <- !is_shinylive() &&
   requireNamespace(deeptime_pkg, quietly = TRUE)
 if (deeptime_available) library(deeptime_pkg, character.only = TRUE)
-
-# palaeoverse (with sf, s2, h3jsr and V8) is attached when the first
-# Paleobiology Tools step is added, so it doesn't slow startup
+library(palaeoverse)
 
 reefs <- readRDS("data/reefs.RDS")
 tetrapods <- readRDS("data/tetrapods.RDS")
