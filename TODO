@@ -50,7 +50,8 @@ TODO:
   - maybe include a full example workflow as a link somewhere?
 [ ] catch download errors? (e.g., when trying to plot with a non-numeric column)
 [x] don't load PBDB-related steps if curl isn't available
-[ ] curl is now available for shinylive? https://jeroen.github.io/notes/webassembly-curl/
+[x] curl is now available for shinylive? https://jeroen.github.io/notes/webassembly-curl/
+  - yes: PBDB downloads work under shinylive, so the PBDB step is offered there too
 [x] add palaeoverse datasets as data options
 [ ] add more plotting options
   - boxplots
