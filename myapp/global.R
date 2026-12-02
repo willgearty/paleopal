@@ -42,10 +42,16 @@ local({
 })
 
 # paleo libraries
-# deeptime imports grImport2, which imports XML, which has no webR/WASM build
-deeptime_available <- !is_shinylive() && requireNamespace("deeptime", quietly = TRUE)
-if (deeptime_available) library(deeptime)
-library(palaeoverse)
+# deeptime imports grImport2, which imports XML, which has no webR/WASM build.
+# the name goes through a variable so renv::dependencies() (used by shinylive
+# and the deploy workflow) doesn't bundle deeptime's packages into the web build
+deeptime_pkg <- "deeptime"
+deeptime_available <- !is_shinylive() &&
+  requireNamespace(deeptime_pkg, quietly = TRUE)
+if (deeptime_available) library(deeptime_pkg, character.only = TRUE)
+
+# palaeoverse (with sf, s2, h3jsr and V8) is attached when the first
+# Paleobiology Tools step is added, so it doesn't slow startup
 
 reefs <- readRDS("data/reefs.RDS")
 tetrapods <- readRDS("data/tetrapods.RDS")

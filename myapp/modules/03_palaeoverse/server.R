@@ -4,6 +4,8 @@
 
 # handle adding the first option (assign occurrences to time bins)
 observeEvent(input$mod03_add_option_1, {
+  # attached on first use rather than at startup (see global.R)
+  library(palaeoverse)
   ind <- next_step_index()
 
   # build reactive expressions for each instance of this component
@@ -69,6 +71,8 @@ observeEvent(input$mod03_add_option_1, {
 
 # handle adding the second option (look up stages and ages from interval names)
 observeEvent(input$mod03_add_option_2, {
+  # attached on first use rather than at startup (see global.R)
+  library(palaeoverse)
   ind <- next_step_index()
 
   # build reactive expressions for each instance of this component
