@@ -89,28 +89,46 @@ div.loading-page {
   </div>
 </div>
 <script>
-// show shinylive's current loading stage ("Downloading R…", "Starting R…",
-// "Loading packages and starting app…") in place of the generic cue; shinylive
-// renders it underneath this overlay. if shinylive reports a startup error,
-// remove the overlay so its error message and log are visible
+// show what is loading in place of the generic cue: shinylive's own stage
+// ("Downloading R…", "Starting R…", "Loading packages and starting app…"),
+// which it renders underneath this overlay, and then the finer steps that
+// myapp/global.R posts on the "paleopal-loading" BroadcastChannel. if shinylive
+// reports a startup error, remove the overlay so its message and log are visible
 (function () {
   var cue = document.getElementById("loading-cue");
   if (!cue || !window.MutationObserver) return;
+  var lastStage = null;
+  var channel = window.BroadcastChannel ?
+    new BroadcastChannel("paleopal-loading") : null;
+  var stop = function () {
+    observer.disconnect();
+    if (channel) channel.close();
+  };
+  if (channel) {
+    channel.onmessage = function (event) {
+      if (typeof event.data === "string") cue.textContent = event.data;
+    };
+  }
   var observer = new MutationObserver(function () {
     var page = document.getElementById("loading-page");
     if (!page) {
       // app.js removed the splash once the app loaded
-      observer.disconnect();
+      stop();
       return;
     }
     if (document.querySelector(".error-alert")) {
       page.remove();
-      observer.disconnect();
+      stop();
       return;
     }
+    // only take shinylive's text when its stage changes, so it doesn't
+    // overwrite the steps posted from global.R
     var stage = document.querySelector(".loading-status .loading-stage");
     var text = stage && stage.textContent.trim();
-    if (text && cue.textContent !== text) cue.textContent = text;
+    if (text && text !== lastStage) {
+      lastStage = text;
+      cue.textContent = text;
+    }
   });
   observer.observe(document.body, { childList: true, subtree: true, characterData: true });
 })();

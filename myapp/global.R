@@ -9,7 +9,26 @@
 #    https://shiny.posit.co/
 #
 
+# tell the shinylive loading splash (loading.html) what is loading, through a
+# BroadcastChannel posted from webR's worker; does nothing outside shinylive or
+# after the first run (server.R sources this file again). webR's built-in webr
+# package is looked up by name so renv::dependencies() doesn't mistake it for
+# the unrelated CRAN package of the same name
+loading_status <- function(text) {
+  if (R.version$os == "emscripten" && !isTRUE(getOption("paleopal.started"))) {
+    webr_pkg <- "webr"
+    eval_js <- getExportedValue(webr_pkg, "eval_js")
+    eval_js(paste0(
+      "(self.paleopalLoading = self.paleopalLoading || ",
+      "new BroadcastChannel('paleopal-loading')).postMessage(",
+      jsonlite::toJSON(text, auto_unbox = TRUE), ")"
+    ))
+  }
+  invisible(NULL)
+}
+
 # libraries for the UI
+loading_status("Loading Shiny\u2026")
 library(shinypal)
 library(shiny)
 library(fontawesome)
@@ -23,6 +42,7 @@ library(shinycssloaders)
 library(rlang)
 
 # libraries for data handling/viz
+loading_status("Loading data and plotting tools\u2026")
 library(dplyr)
 library(munsell)
 library(ggplot2)
@@ -42,6 +62,7 @@ local({
 })
 
 # paleo libraries
+loading_status("Loading paleobiology tools\u2026")
 # deeptime imports grImport2, which imports XML, which has no webR/WASM build.
 # the name goes through a variable so renv::dependencies() (used by shinylive
 # and the deploy workflow) doesn't bundle deeptime's packages into the web build
@@ -63,3 +84,6 @@ if (pbdb_available) library(paleobioDB)
 # get list of module directories
 # modules should be listed in the order they will be loaded (prepend numbers)
 modules <- list.dirs("./modules/", recursive = FALSE)
+
+loading_status("Building the app\u2026")
+options(paleopal.started = TRUE)
