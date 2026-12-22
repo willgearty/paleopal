@@ -76,6 +76,22 @@ div.loading-page {
   height: 80px;
   margin: 0 auto 0.75rem;
 }
+
+/* note shown if loading takes more than two minutes */
+.loading-note {
+  margin-top: 0.75rem;
+}
+/* if the app can't start, the cue shows a failure message in place of the spinner */
+.loading-failed .loading-spinner,
+.loading-failed .loading-note {
+  display: none;
+}
+.loading-failed .welcome-cue {
+  opacity: 1;
+}
+.welcome-cue a {
+  color: inherit;
+}
 </style>
 <div id="loading-page" class="loading-page">
   <div class="loading-navbar">
@@ -86,6 +102,7 @@ div.loading-page {
     <p class="welcome-desc">Assemble a paleobiological data science workflow step by step: import occurrence data, clean and summarize it, and build figures. <strong>paleopal</strong> writes the equivalent reproducible R script for you to download, with nothing to install.</p>
     <img class="loading-spinner" src="ammonite-spinner.webp" role="status" aria-label="Loading" alt="Loading">
     <p class="welcome-cue" id="loading-cue">Now loading...</p>
+    <p class="welcome-cue loading-note" id="loading-note" hidden>This is taking longer than usual. If nothing changes, try reloading the page or using a different browser.</p>
   </div>
 </div>
 <script>
@@ -93,7 +110,9 @@ div.loading-page {
 // ("Downloading R…", "Starting R…", "Loading packages and starting app…"),
 // which it renders underneath this overlay, and then the finer steps that
 // myapp/global.R posts on the "paleopal-loading" BroadcastChannel. if shinylive
-// reports a startup error, remove the overlay so its message and log are visible
+// reports a startup error, remove the overlay so its message and log are visible.
+// if the app can't start because of the Safari 27 stack overflow
+// (posit-dev/shinylive#252), say so; if it's very slow, add a note
 (function () {
   var cue = document.getElementById("loading-cue");
   if (!cue || !window.MutationObserver) return;
@@ -103,7 +122,22 @@ div.loading-page {
   var stop = function () {
     observer.disconnect();
     if (channel) channel.close();
+    clearTimeout(slowTimer);
   };
+  var slowTimer = setTimeout(function () {
+    var note = document.getElementById("loading-note");
+    if (note) note.hidden = false;
+  }, 120000);
+  window.addEventListener("unhandledrejection", function (event) {
+    var page = document.getElementById("loading-page");
+    var reason = event.reason;
+    if (!page || !/maximum call stack size exceeded/i.test(String((reason && reason.message) || reason))) return;
+    stop();
+    page.classList.add("loading-failed");
+    cue.innerHTML = "<strong>paleopal couldn&rsquo;t start in this browser.</strong> " +
+      "This is a known problem with Safari&nbsp;27. " +
+      "Please try Chrome, Firefox, or Edge instead.";
+  });
   if (channel) {
     channel.onmessage = function (event) {
       if (typeof event.data === "string") cue.textContent = event.data;
