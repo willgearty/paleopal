@@ -7,7 +7,8 @@
    full_logo.png, logo_tagline.png, and ammonite-spinner.webp are copied to the
    site root by the build (.github/workflows/deploy-app.yaml) so they resolve here. */
 
-/* full-viewport overlay, removed by myapp/www/app.js once Shiny connects */
+/* full-viewport overlay, removed by myapp/www/app.js once Shiny connects (or by
+   the script at the end of this file if shinylive reports a startup error) */
 div.loading-page {
   background-color: #ffffff;
   color: #101419;
@@ -84,6 +85,33 @@ div.loading-page {
     <img src="logo_tagline.png" class="welcome-logo" alt="paleopal &mdash; learn &middot; teach &middot; reproduce">
     <p class="welcome-desc">Assemble a paleobiological data science workflow step by step: import occurrence data, clean and summarize it, and build figures. <strong>paleopal</strong> writes the equivalent reproducible R script for you to download, with nothing to install.</p>
     <img class="loading-spinner" src="ammonite-spinner.webp" role="status" aria-label="Loading" alt="Loading">
-    <p class="welcome-cue">Now loading...</p>
+    <p class="welcome-cue" id="loading-cue">Now loading...</p>
   </div>
 </div>
+<script>
+// show shinylive's current loading stage ("Downloading R…", "Starting R…",
+// "Loading packages and starting app…") in place of the generic cue; shinylive
+// renders it underneath this overlay. if shinylive reports a startup error,
+// remove the overlay so its error message and log are visible
+(function () {
+  var cue = document.getElementById("loading-cue");
+  if (!cue || !window.MutationObserver) return;
+  var observer = new MutationObserver(function () {
+    var page = document.getElementById("loading-page");
+    if (!page) {
+      // app.js removed the splash once the app loaded
+      observer.disconnect();
+      return;
+    }
+    if (document.querySelector(".error-alert")) {
+      page.remove();
+      observer.disconnect();
+      return;
+    }
+    var stage = document.querySelector(".loading-status .loading-stage");
+    var text = stage && stage.textContent.trim();
+    if (text && cue.textContent !== text) cue.textContent = text;
+  });
+  observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+})();
+</script>
