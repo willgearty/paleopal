@@ -135,9 +135,8 @@ div.loading-page {
     stop();
     page.classList.add("loading-failed");
     cue.innerHTML = "<strong>paleopal couldn&rsquo;t start in this browser.</strong> " +
-      "This is a known problem with Safari&nbsp;27 and shinylive, the technology this site runs on " +
-      "(<a href=\"https://github.com/posit-dev/shinylive/issues/252\" target=\"_blank\" rel=\"noopener\">details</a>). " +
-      "Please try Chrome, Firefox or Edge instead.";
+      "This is a known problem with Safari&nbsp;27. " +
+      "Please try Chrome, Firefox, or Edge instead.";
   });
   if (channel) {
     channel.onmessage = function (event) {
