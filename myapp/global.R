@@ -54,10 +54,11 @@ library(palaeoverse)
 reefs <- readRDS("data/reefs.RDS")
 tetrapods <- readRDS("data/tetrapods.RDS")
 
-# paleobioDB (and the terra package it loads) is attached when the first PBDB
-# step is added, so it doesn't slow startup; under shinylive its downloads go
-# through webR's curl
-pbdb_available <- nzchar(system.file(package = "paleobioDB"))
+# paleobioDB powers the PBDB download step; under shinylive its downloads go
+# through webR's curl. the willgearty r-universe build only suggests terra, so
+# loading it here is quick
+pbdb_available <- requireNamespace("paleobioDB", quietly = TRUE)
+if (pbdb_available) library(paleobioDB)
 
 # get list of module directories
 # modules should be listed in the order they will be loaded (prepend numbers)
